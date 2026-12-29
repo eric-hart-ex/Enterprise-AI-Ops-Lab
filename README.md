@@ -1,6 +1,6 @@
 # Enterprise AI Ops Lab
 
-**企业 AI 运营实验室 · Eric Hart · V1.0.0**
+**企业 AI 运营实验室 · Eric Hart · V1.0.1**
 
 [在线演示（GitHub Pages）](https://eric-hart-ex.github.io/Enterprise-AI-Ops-Lab/) · [项目路线图](docs/ROADMAP.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md)
 
@@ -27,18 +27,38 @@
 
 | 模块 | V1 能力 | 当前边界 |
 |---|---|---|
-| 文章生产 | 选题、关键词、模板、SEO Title/Description/Keyword、审核状态、Markdown | 离线模板为中文规则模板；AI 需要自行配置；未直接发布 CMS |
+| 文章生产 | 选题、关键词、模板、SEO Title/Description/Keyword、审核状态、Markdown | 离线模板为中文规则模板；支持本机 Ollama 或在线 AI；未直接发布 CMS |
 | SEO 监控 | GSC 中英文 CSV 分析，计算点击、展示、CTR、展示加权平均排名及机会 | 未接入 GSC OAuth、自动采集或实时索引检查 |
 | 企业知识库 | TXT/MD 导入、关键词/中文双字词检索、原文证据、可选 AI 回答 | 不包含向量数据库、PDF/OCR、多人权限 |
 | 视频生产 | 项目、中文分镜模板、手工编辑、SRT、通用 JSON | 脚本需审核及校准；尚未生成剪映原生草稿或成片 |
 | 数字化管理 | 任务、客户询盘、内容资产统计、Markdown 报告 | 本地台账，不含多用户、社媒或 CRM 平台实时连接 |
 
-## 可选 AI 模型服务
+## 本地 AI（Ollama，无需 OpenAI API 密钥）
+
+1. 安装 Python 3.10+ 和 Ollama，打开 Ollama 并保持后台运行。
+2. 在 PowerShell 执行 `ollama pull qwen3.5:4b`（已下载则跳过），用 `ollama list` 确认模型存在。
+3. Windows 双击项目根目录的 `start-ollama.bat`，保持命令窗口打开。
+4. 打开 http://127.0.0.1:8765，进入「数据与设置」并检查 AI，确认显示 Ollama 与模型名称。
+5. 在「文章生产中心」填写标题、关键词和已核实的资料，点击「AI 生成草稿」，审核并保存；知识库也支持本地 AI 综合回答。
+
+无需训练模型或充值 API。项目通过本机 Ollama 原生 API 调用 Qwen3.5，默认关闭深度思考，使用 4096 token 上下文、1536 token 最大生成长度及 600 秒超时。首次加载和 CPU 推理仍可能很慢；使用精简资料与较短文章，不要输入过长文档。请检查模型输出并核实技术事实。模型和 Python 服务均在自己的电脑运行，GitHub Pages 不执行 Python。
+
+也可在 PowerShell 进入项目根目录手动启动：
+
+```powershell
+$env:AI_PROVIDER="ollama"
+$env:AI_MODEL="qwen3.5:4b"
+$env:AI_TIMEOUT="600"
+python server.py
+```
+
+## 可选在线 AI 模型服务
 
 在本机通过环境变量配置一个支持 OpenAI 风格 chat-completions 接口的服务商：
 
 PowerShell:
 ```powershell
+$env:AI_PROVIDER="openai"
 $env:AI_API_KEY="你的API密钥"
 $env:AI_MODEL="你的模型名"
 $env:AI_BASE_URL="https://api.openai.com/v1"
@@ -65,6 +85,7 @@ Enterprise-AI-Ops-Lab/
 │   └── app.js
 ├── server.py
 ├── start-windows.bat
+├── start-ollama.bat
 ├── docs/                 # 版本路线、架构与验收
 ├── examples/             # 脱敏/虚构演示数据
 ├── tests/                # 前后端逻辑测试
